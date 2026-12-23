@@ -63,7 +63,7 @@ builder.Services
 public ActionResult<IEnumerable<Role>> GetAll() => dbContext.Roles.ToList();
 ```
 
-### 5. **Minimal api:**
+**Minimal api:**
 
 ```cs
 app.MapGet("/roles/getall", (DatabaseContext dbContext) =>
@@ -76,7 +76,7 @@ app.MapGet("/roles/getall", (DatabaseContext dbContext) =>
 });
 ```
 
-### 6. **Middleware:**
+**Middleware:**
 
 ```cs
 app.UseTracker(options =>
