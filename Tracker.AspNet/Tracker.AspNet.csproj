@@ -44,6 +44,7 @@
 	<ItemGroup>
 		<None Include="icon.png" Pack="true" PackagePath="\" />
 		<ProjectReference Include="..\Tracker.Core\Tracker.Core.csproj" />
+		<ProjectReference Include="..\Tracker.Npgsql\Tracker.Npgsql.csproj" />
 	</ItemGroup>
 
 </Project>
