@@ -1,8 +1,7 @@
 # ChangeTracker
 
-[![NuGet Status](https://img.shields.io/nuget/v/ChangeTracker.Core.svg?label=ChangeTracker.Core)](https://www.nuget.org/packages/ChangeTracker.Core/)
-[![NuGet Status](https://img.shields.io/nuget/v/ChangeTracker.AspNet.svg?label=ChangeTracker.AspNet)](https://www.nuget.org/packages/ChangeTracker.AspNet/)
-[![NuGet Status](https://img.shields.io/nuget/v/ChangeTracker.Npgsql.svg?label=ChangeTracker.Npgsql)](https://www.nuget.org/packages/ChangeTracker.Npgsql/)
+[![NuGet Status](https://img.shields.io/nuget/v/ChangeTracker.AspNet.svg?label=project)](https://www.nuget.org/packages/ChangeTracker.AspNet/)
+[![NuGet Status](https://img.shields.io/nuget/dt/ChangeTracker.AspNet.svg?color=blue&label=downloads&logo=NuGet&style=flat-square)](https://www.nuget.org/packages/ChangeTracker.AspNet/)
 
 Change Tracker is a library for efficient HTTP caching using database change tracking.
 It implements [**304 Not Modified**](https://www.keycdn.com/support/304-not-modified) responses
@@ -36,11 +35,17 @@ ETags follow this format:
 
 ## Quick start
 
-#### 1. Enable table tracking
+### 1. Enable table tracking
 
 * [PostgreSQL](/docs/postgres.md) docs
 
-#### 2. Configure services
+### 2. Install package
+
+```cs
+dotnet add package ChangeTracker.AspNet
+```
+
+### 3. Configure services
 
 ```cs
 builder.Services
@@ -48,7 +53,7 @@ builder.Services
     .AddNpgsqlProvider<DatabaseContext>();
 ```
 
-#### 3. Configure endpoint
+### 4. Configure endpoint
 
 **Controller action:**
 
@@ -58,7 +63,7 @@ builder.Services
 public ActionResult<IEnumerable<Role>> GetAll() => dbContext.Roles.ToList();
 ```
 
-**Minimal api:**
+### 5. **Minimal api:**
 
 ```cs
 app.MapGet("/roles/getall", (DatabaseContext dbContext) =>
@@ -71,7 +76,7 @@ app.MapGet("/roles/getall", (DatabaseContext dbContext) =>
 });
 ```
 
-**Middleware:**
+### 6. **Middleware:**
 
 ```cs
 app.UseTracker(options =>
