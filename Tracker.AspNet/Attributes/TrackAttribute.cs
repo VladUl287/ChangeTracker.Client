@@ -52,9 +52,10 @@ public class TrackAttribute(
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string[] CombineTables(IReadOnlyList<string>? tables, TrackOptionsSnapshot options)
     {
-        if (tables is null || tables.Count == 0)
+        if (tables is null or { Count: 0 })
             return options.Tables;
 
-        return new HashSet<string>([.. tables, .. options.Tables]).ToArray();
+        return new HashSet<string>([.. tables, .. options.Tables])
+            .ToArray();
     }
 }
