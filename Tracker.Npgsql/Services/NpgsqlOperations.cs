@@ -36,9 +36,9 @@ public sealed class NpgsqlOperations : ISourceProvider, IDisposable
     public async ValueTask<long> GetVersion(CancellationToken token = default)
     {
         const string GetTimestampQuery = "SELECT (pg_last_committed_xact()).timestamp;";
-        using var command = _dataSource.CreateCommand(GetTimestampQuery);
+        await using var command = _dataSource.CreateCommand(GetTimestampQuery);
 
-        using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
+        await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
         if (await reader.ReadAsync(token))
             return reader.GetTimestampTicks(0);
 
@@ -48,10 +48,10 @@ public sealed class NpgsqlOperations : ISourceProvider, IDisposable
     public async ValueTask<long> GetVersion(string key, CancellationToken token = default)
     {
         const string GetTimestampQuery = "SELECT get_timestamp(@table_name);";
-        using var command = _dataSource.CreateCommand(GetTimestampQuery);
+        await using var command = _dataSource.CreateCommand(GetTimestampQuery);
         command.Parameters.AddWithValue(TABLE_NAME_PARAM, key);
 
-        using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
+        await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
         if (await reader.ReadAsync(token))
             return reader.GetTimestampTicks(0);
 
@@ -61,10 +61,10 @@ public sealed class NpgsqlOperations : ISourceProvider, IDisposable
     public async ValueTask<long> GetLatestVersion(string[] keys, CancellationToken token = default)
     {
         const string GetTimestampQuery = "SELECT get_last_timestamp(@table_name);";
-        using var command = _dataSource.CreateCommand(GetTimestampQuery);
+        await using var command = _dataSource.CreateCommand(GetTimestampQuery);
         command.Parameters.AddWithValue(TABLE_NAME_PARAM, NpgsqlTypes.NpgsqlDbType.Array | NpgsqlTypes.NpgsqlDbType.Text, keys);
 
-        using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
+        await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
         if (await reader.ReadAsync(token))
         {
             var timestamps = await reader.GetFieldValueAsync<DateTimeOffset?[]>(0);
@@ -77,11 +77,11 @@ public sealed class NpgsqlOperations : ISourceProvider, IDisposable
     public async ValueTask<bool> SetVersion(string key, long value, CancellationToken token = default)
     {
         const string SetTimestampQuery = $"SELECT set_timestamp(@table_name, @timestamp);";
-        using var command = _dataSource.CreateCommand(SetTimestampQuery);
+        await using var command = _dataSource.CreateCommand(SetTimestampQuery);
         command.Parameters.AddWithValue(TABLE_NAME_PARAM, key);
         command.Parameters.AddWithValue(TIMESTAMP_PARAM, new DateTimeOffset(value, TimeSpan.Zero));
 
-        using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
+        await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
         return
             await reader.ReadAsync(token) &&
             await reader.GetFieldValueAsync<bool>(0);
@@ -92,10 +92,10 @@ public sealed class NpgsqlOperations : ISourceProvider, IDisposable
         ArgumentException.ThrowIfNullOrEmpty(key, nameof(key));
 
         const string EnableTableTracking = "SELECT enable_table_tracking(@table_name);";
-        using var command = _dataSource.CreateCommand(EnableTableTracking);
+        await using var command = _dataSource.CreateCommand(EnableTableTracking);
         command.Parameters.AddWithValue(TABLE_NAME_PARAM, key);
 
-        using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
+        await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
         return
             await reader.ReadAsync(token) &&
             await reader.GetFieldValueAsync<bool>(0, token);
@@ -105,10 +105,10 @@ public sealed class NpgsqlOperations : ISourceProvider, IDisposable
         ArgumentException.ThrowIfNullOrEmpty(key, nameof(key));
 
         const string DisableTableQuery = "SELECT disable_table_tracking(@table_name);";
-        using var command = _dataSource.CreateCommand(DisableTableQuery);
+        await using var command = _dataSource.CreateCommand(DisableTableQuery);
         command.Parameters.AddWithValue(TABLE_NAME_PARAM, key);
 
-        using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
+        await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
         return
             await reader.ReadAsync(token) &&
             await reader.GetFieldValueAsync<bool>(0, token);
@@ -119,10 +119,10 @@ public sealed class NpgsqlOperations : ISourceProvider, IDisposable
         ArgumentException.ThrowIfNullOrEmpty(key, nameof(key));
 
         const string IsTrackingQuery = "SELECT is_table_tracking_enabled(@table_name);";
-        using var command = _dataSource.CreateCommand(IsTrackingQuery);
+        await using var command = _dataSource.CreateCommand(IsTrackingQuery);
         command.Parameters.AddWithValue(TABLE_NAME_PARAM, key);
 
-        using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
+        await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
         return
             await reader.ReadAsync(token) &&
             await reader.GetFieldValueAsync<bool>(0, token);
