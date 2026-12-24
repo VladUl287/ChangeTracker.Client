@@ -1,6 +1,5 @@
 ﻿using Tracker.AspNet.Models;
 using Microsoft.AspNetCore.Http;
-using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Tracker.AspNet.Attributes;
@@ -19,10 +18,6 @@ public class TrackAttribute(
     protected private readonly object _lock = new();
 #endif
 
-    public IReadOnlyList<string>? Tables => tables;
-    public string? ProviderId => providerId;
-    public string? CacheControl => cacheControl;
-
     public override TrackOptionsSnapshot GetOptions(HttpContext ctx)
     {
         if (_actionOptions is not null)
@@ -37,25 +32,13 @@ public class TrackAttribute(
             using var scope = scopeFactory.CreateScope();
 
             var options = scope.ServiceProvider.GetRequiredService<TrackOptionsSnapshot>();
-
             _actionOptions = options with
             {
-                ProviderId = ProviderId ?? options.ProviderId,
-                Tables = CombineTables(Tables, options),
-                CacheControl = CacheControl ?? options.CacheControl,
+                ProviderId = providerId ?? options.ProviderId,
+                Tables = tables ?? options.Tables,
+                CacheControl = cacheControl ?? options.CacheControl,
             };
-
             return _actionOptions;
         }
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static string[] CombineTables(IReadOnlyList<string>? tables, TrackOptionsSnapshot options)
-    {
-        if (tables is null or { Count: 0 })
-            return options.Tables;
-
-        return new HashSet<string>([.. tables, .. options.Tables])
-            .ToArray();
     }
 }
