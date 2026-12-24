@@ -2,7 +2,15 @@
 
 public sealed class Role
 {
-    public int Id { get; init; }
+    public Guid Id { get; init; }
     public string Name { get; init; } = string.Empty;
     public string Description { get; init; } = string.Empty;
+    public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
+    public RoleStatus Status { get; init; }
+}
+
+public enum RoleStatus
+{
+    Active,
+    Inactive
 }

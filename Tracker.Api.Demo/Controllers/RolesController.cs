@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Api.Demo.Database;
-using Tracker.Api.Demo.Database.Entities;
+using Tracker.Api.Demo.DTOs;
 using Tracker.AspNet.Attributes;
 
 namespace Tracker.Api.Demo.Controllers;
@@ -12,33 +12,14 @@ public class RolesController(DatabaseContext dbContext) : ControllerBase
 {
     [HttpGet]
     [Track(["roles"])]
-    public ActionResult<IEnumerable<Role>> GetAll()
+    public async Task<IActionResult> GetAll([FromQuery] int take, [FromQuery] int skip)
     {
-        return dbContext.Roles.ToList();
-    }
-
-    [HttpPost]
-    public async Task<IActionResult> Create(Role role)
-    {
-        await dbContext.Roles.AddAsync(role);
-        await dbContext.SaveChangesAsync();
-        return Ok();
-    }
-
-    [HttpPatch]
-    public async Task<IActionResult> Update(Role role)
-    {
-        dbContext.Roles.Update(role);
-        await dbContext.SaveChangesAsync();
-        return Ok();
-    }
-
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
-    {
-        await dbContext.Roles
-            .Where(c => c.Id == id)
-            .ExecuteDeleteAsync();
-        return Ok();
+        var roles = await dbContext.Roles
+            .OrderByDescending(o => o.CreatedAt)
+            .Skip(skip)
+            .Take(take)
+            .Select(o => new RoleDto(o.Id, o.Name))
+            .ToListAsync();
+        return Ok(roles);
     }
 }

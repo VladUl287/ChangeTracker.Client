@@ -3,8 +3,13 @@ using Tracker.Api.Demo.Database.Entities;
 
 namespace Tracker.Api.Demo.Database;
 
-public sealed class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbContext(options)
+public sealed class DatabaseContext : DbContext
 {
+    public DatabaseContext(DbContextOptions<DatabaseContext> options) : base(options)
+    {
+        //Database.EnsureCreated();
+    }
+
     public DbSet<Role> Roles => Set<Role>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
