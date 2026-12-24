@@ -1,5 +1,4 @@
 ﻿using Npgsql;
-using System.Data.Common;
 using System.Runtime.CompilerServices;
 
 namespace Tracker.Npgsql.Extensions;
@@ -10,9 +9,5 @@ internal static class ReaderExtensions
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static long GetTimestampTicks(this NpgsqlDataReader reader, int ordinal) =>
-        reader.GetInt64(ordinal) * 10 + PostgresTimestampOffsetTicks;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static long GetTimestampTicks(this DbDataReader reader, int ordinal) =>
         reader.GetInt64(ordinal) * 10 + PostgresTimestampOffsetTicks;
 }
