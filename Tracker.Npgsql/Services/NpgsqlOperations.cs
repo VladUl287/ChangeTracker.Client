@@ -1,4 +1,5 @@
 ﻿using Npgsql;
+using NpgsqlTypes;
 using System.Data;
 using Tracker.Core.Services.Contracts;
 using Tracker.Npgsql.Extensions;
@@ -48,10 +49,11 @@ public sealed class NpgsqlOperations : ISourceProvider, IDisposable
     public async ValueTask<long> GetVersion(string key, CancellationToken token = default)
     {
         const string GetTimestampQuery = "SELECT get_timestamp(@table_name);";
-        await using var command = _dataSource.CreateCommand(GetTimestampQuery);
-        command.Parameters.AddWithValue(TABLE_NAME_PARAM, key);
 
-        await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
+        await using var command = _dataSource.CreateCommand(GetTimestampQuery);
+        command.Parameters.AddWithValue(TABLE_NAME_PARAM, NpgsqlDbType.Text, key);
+
+        await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleResult | CommandBehavior.SingleRow, token);
         if (await reader.ReadAsync(token))
             return reader.GetTimestampTicks(0);
 
@@ -61,15 +63,13 @@ public sealed class NpgsqlOperations : ISourceProvider, IDisposable
     public async ValueTask<long> GetLatestVersion(string[] keys, CancellationToken token = default)
     {
         const string GetTimestampQuery = "SELECT get_last_timestamp(@table_name);";
-        await using var command = _dataSource.CreateCommand(GetTimestampQuery);
-        command.Parameters.AddWithValue(TABLE_NAME_PARAM, NpgsqlTypes.NpgsqlDbType.Array | NpgsqlTypes.NpgsqlDbType.Text, keys);
 
-        await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, token);
+        await using var command = _dataSource.CreateCommand(GetTimestampQuery);
+        command.Parameters.AddWithValue(TABLE_NAME_PARAM, NpgsqlDbType.Array | NpgsqlDbType.Text, keys);
+
+        await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleResult | CommandBehavior.SingleRow, token);
         if (await reader.ReadAsync(token))
-        {
-            var timestamps = await reader.GetFieldValueAsync<DateTimeOffset?[]>(0);
-            return timestamps.Where(c => c.HasValue).OrderByDescending(c => c!.Value).First()!.Value.Ticks;
-        }
+            return reader.GetTimestampTicks(0);
 
         throw new InvalidOperationException($"Not able to resolve timestamp for tables");
     }
