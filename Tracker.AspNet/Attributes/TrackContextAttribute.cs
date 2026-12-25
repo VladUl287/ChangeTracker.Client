@@ -11,9 +11,15 @@ public class TrackAttribute<TContext>(
     string[]? tables = null,
     Type[]? entities = null,
     string? providerId = null,
-    string? cacheControl = null) : TrackAttribute(tables, providerId, cacheControl) where TContext : DbContext
+    string? cacheControl = null) : TrackAttributeBase where TContext : DbContext
 {
-    public IReadOnlyList<Type>? Entities => entities;
+    protected private TrackOptionsSnapshot? _actionOptions;
+
+#if NET9_0_OR_GREATER
+    protected private readonly Lock _lock = new();
+#else
+    protected private readonly object _lock = new();
+#endif
 
     public override TrackOptionsSnapshot GetOptions(HttpContext ctx)
     {
@@ -32,9 +38,9 @@ public class TrackAttribute<TContext>(
 
             _actionOptions = options with
             {
-                CacheControl = CacheControl ?? options.CacheControl,
-                Tables = ResolveTables(Tables, Entities, scope.ServiceProvider, options),
-                ProviderId = ProviderId ?? typeof(TContext).FullName ?? options.ProviderId,
+                CacheControl = cacheControl ?? options.CacheControl,
+                Tables = ResolveTables(scope.ServiceProvider, tables, entities, options),
+                ProviderId = providerId ?? typeof(TContext).FullName ?? options.ProviderId,
             };
 
             return _actionOptions;
@@ -42,7 +48,7 @@ public class TrackAttribute<TContext>(
     }
 
     private static string[] ResolveTables(
-        IReadOnlyList<string>? tables, IReadOnlyList<Type>? entities, IServiceProvider services, TrackOptionsSnapshot options)
+        IServiceProvider services, IReadOnlyList<string>? tables, IReadOnlyList<Type>? entities, TrackOptionsSnapshot options)
     {
         var tablesNames = new HashSet<string>(tables ?? []);
 
